@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>गणितमित्र</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #fffbeb 0%, #fef3c7 45%, #e0f2fe 100%);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border-soft: rgba(226, 232, 240, 0.95);
+      --primary: #4f46e5;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 6px 10px -6px rgba(15, 23, 42, 0.04);
+      --font-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100dvw;
+      overflow: hidden;
+      font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', 'Kohinoor Devanagari', system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+    }
+
+    body.large-text {
+      --font-scale: 1.15;
+    }
+
+    body.high-contrast {
+      --bg-grad: #000000;
+      --card-bg: #0a0a0a;
+      --text-main: #ffffff;
+      --text-sub: #fde047;
+      --border-soft: #facc15;
+      --primary: #facc15;
+      --shadow-card: 0 0 0 2px #facc15;
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    #app {
+      position: relative;
+      height: 100dvh;
+      width: 100dvw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    /* Floating Background Symbols */
+    .bg-symbols {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+      opacity: 0.13;
+    }
+    body.high-contrast .bg-symbols,
+    body.reduce-motion .bg-symbols {
+      display: none;
+    }
+    .bg-sym {
+      position: absolute;
+      font-weight: 900;
+      color: #334155;
+      animation: floatSym 7s ease-in-out infinite;
+    }
+    @keyframes floatSym {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(6deg); }
+    }
+
+    /* TWO-TIER HEADER: Title on Row 1, Buttons on Row 2 (Sub-header) */
+    header {
+      flex-shrink: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 2px solid var(--border-soft);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+    }
+    body.high-contrast header {
+      background: #000000;
+      border-bottom: 2px solid #facc15;
+    }
+
+    /* Row 1: Dedicated Heading Banner */
+    .header-title-bar {
+      width: 100%;
+      padding: clamp(5px, 0.9dvh, 9px) clamp(10px, 2vw, 24px);
+      background: linear-gradient(90deg, #eef2ff 0%, #fef3c7 50%, #ecfdf5 100%);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+    body.high-contrast .header-title-bar {
+      background: #0a0a0a;
+      border-bottom: 1px solid #facc15;
+    }
+
+    .logo-badge {
+      width: clamp(32px, 4.2dvh, 42px);
+      height: clamp(32px, 4.2dvh, 42px);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(17px, 2.3dvh, 22px);
+      font-weight: 900;
+      box-shadow: 0 3px 8px rgba(234, 88, 12, 0.3);
+      flex-shrink: 0;
+    }
+    body.high-contrast .logo-badge {
+      background: #facc15;
+      color: #000000;
+      box-shadow: none;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .app-title {
+      font-size: calc(clamp(16px, 2.5dvh, 24px) * var(--font-scale));
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #4338ca, #7e22ce, #c2410c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 88vw;
+    }
+    body.high-contrast .app-title {
+      background: none;
+      -webkit-text-fill-color: #facc15;
+      color: #facc15;
+    }
+
+    .app-subtitle {
+      font-size: clamp(10px, 1.35dvh, 12px);
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 1px;
+    }
+
+    /* Row 2: Sub-header Action Bar */
+    .sub-header-bar {
+      width: 100%;
+      padding: clamp(4px, 0.7dvh, 7px) clamp(8px, 1.8vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(5px, 1vw, 10px);
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.96);
+    }
+    body.high-contrast .sub-header-bar {
+      background: #000000;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: clamp(4px, 0.6dvh, 6px) clamp(8px, 1.1vw, 12px);
+      border-radius: 10px;
+      font-size: clamp(11px, 1.45dvh, 13px);
+      font-weight: 800;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+    body.high-contrast .pill-btn {
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #facc15;
+    }
+
+    .btn-a11y {
+      position: relative;
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .btn-a11y:hover {
+      background: #1d4ed8;
+    }
+    body.high-contrast .btn-a11y {
+      background: #facc15;
+      color: #000000;
+      border-color: #facc15;
+    }
+
+    .a11y-dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      border: 1.5px solid #ffffff;
+    }
+    .a11y-dot.active {
+      display: inline-block;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: clamp(4px, 0.6dvh, 6px) clamp(8px, 1vw, 11px);
+      border-radius: 10px;
+      font-size: clamp(11px, 1.45dvh, 13px);
+      font-weight: 800;
+      border: 1.5px solid;
+      white-space: nowrap;
+    }
+    .stat-level {
+      background: #eef2ff;
+      color: #3730a3;
+      border-color: #c7d2fe;
+    }
+    .stat-score {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .stat-badges {
+      background: #d1fae5;
+      color: #065f46;
+      border-color: #a7f3d0;
+      cursor: pointer;
+    }
+    body.high-contrast .stat-pill {
+      background: #000000 !important;
+      color: #facc15 !important;
+      border: 2px solid #facc15 !important;
+    }
+
+    /* MAIN CONTENT AREA */
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: clamp(6px, 1.1dvh, 12px) clamp(10px, 2vw, 20px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* HOME VIEW */
+    #home-view {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(6px, 1dvh, 10px);
+    }
+
+    .welcome-banner {
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: clamp(6px, 0.9dvh, 10px) clamp(12px, 2vw, 18px);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .welcome-text h2 {
+      font-size: calc(clamp(13px, 1.8dvh, 17px) * var(--font-scale));
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .welcome-text p {
+      font-size: clamp(11px, 1.4dvh, 13px);
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .adaptive-tag {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #fcd34d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: clamp(10px, 1.35dvh, 12px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    body.high-contrast .adaptive-tag {
+      background: #facc15;
+      color: #000000;
+      border-color: #facc15;
+    }
+
+    /* 6 TOPIC BOXES GRID */
+    .topics-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: clamp(8px, 1.2dvh, 14px);
+    }
+    @media (min-width: 768px) {
+      .topics-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+      }
+    }
+
+    .topic-card {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      min-height: 0;
+      border: none;
+      border-radius: 18px;
+      padding: clamp(8px, 1.3dvh, 16px);
+      color: #ffffff;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.16);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+    }
+    .topic-card:hover {
+      transform: translateY(-2px);
+    }
+    .topic-card:active {
+      transform: scale(0.97);
+    }
+    .topic-card:focus-visible {
+      outline: 4px solid #facc15;
+      outline-offset: 2px;
+    }
+
+    .grad-add { background: linear-gradient(135deg, #10b981, #047857); }
+    .grad-sub { background: linear-gradient(135deg, #f43f5e, #be123c); }
+    .grad-mul { background: linear-gradient(135deg, #f59e0b, #c2410c); }
+    .grad-div { background: linear-gradient(135deg, #0ea5e9, #1d4ed8); }
+    .grad-int { background: linear-gradient(135deg, #8b5cf6, #5b21b6); }
+    .grad-frac { background: linear-gradient(135deg, #d946ef, #9d174d); }
+
+    body.high-contrast .topic-card {
+      background: #000000 !important;
+      border: 3px solid #facc15 !important;
+      box-shadow: none !important;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .card-symbol {
+      width: clamp(32px, 4.5dvh, 48px);
+      height: clamp(32px, 4.5dvh, 48px);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(17px, 2.5dvh, 26px);
+      font-weight: 900;
+    }
+    body.high-contrast .card-symbol {
+      background: #facc15;
+      color: #000000;
+    }
+    .card-lvl-pill {
+      background: rgba(0, 0, 0, 0.24);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: clamp(10px, 1.35dvh, 12px);
+      font-weight: 800;
+    }
+    body.high-contrast .card-lvl-pill {
+      background: #000000;
+      border: 1.5px solid #facc15;
+      color: #facc15;
+    }
+
+    .card-mid {
+      margin: auto 0;
+    }
+    .card-title {
+      font-size: calc(clamp(15px, 2.2dvh, 21px) * var(--font-scale));
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    body.high-contrast .card-title {
+      color: #facc15;
+    }
+    .card-desc {
+      font-size: clamp(10.5px, 1.35dvh, 12.5px);
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 2px;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      padding-top: clamp(4px, 0.6dvh, 7px);
+      font-size: clamp(10.5px, 1.4dvh, 12.5px);
+      font-weight: 800;
+    }
+    body.high-contrast .card-bot {
+      border-top-color: #facc15;
+      color: #ffffff;
+    }
+
+    /* PRACTICE VIEW */
+    #practice-view {
+      display: none;
+      height: 100%;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(6px, 1dvh, 10px);
+    }
+    #practice-view.active {
+      display: flex;
+    }
+
+    .practice-topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .back-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      padding: clamp(5px, 0.7dvh, 8px) 12px;
+      border-radius: 12px;
+      font-size: clamp(12px, 1.55dvh, 14px);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    body.high-contrast .back-btn {
+      background: #000000;
+      color: #facc15;
+      border: 2px solid #facc15;
+    }
+
+    .topic-badge {
+      padding: clamp(5px, 0.7dvh, 8px) 14px;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: clamp(12px, 1.65dvh, 15px);
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+    body.high-contrast .topic-badge {
+      background: #facc15 !important;
+      color: #000000 !important;
+    }
+
+    .streak-pill {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1.5px solid #fed7aa;
+      padding: clamp(5px, 0.7dvh, 8px) 11px;
+      border-radius: 12px;
+      font-size: clamp(11px, 1.45dvh, 13px);
+      font-weight: 800;
+    }
+    body.high-contrast .streak-pill {
+      background: #000000;
+      color: #facc15;
+      border: 2px solid #facc15;
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: clamp(5px, 0.7dvh, 8px) 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: clamp(11px, 1.4dvh, 12.5px);
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+    .progress-track {
+      width: 100%;
+      height: clamp(8px, 1.1dvh, 11px);
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    body.high-contrast .progress-track {
+      background: #262626;
+      border: 1px solid #facc15;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    body.high-contrast .progress-fill {
+      background: #facc15;
+    }
+
+    /* Question Card */
+    .question-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: clamp(10px, 1.5dvh, 18px);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-num {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: clamp(11px, 1.4dvh, 12.5px);
+      font-weight: 800;
+    }
+    body.high-contrast .q-num {
+      background: #000000;
+      color: #facc15;
+      border: 1.5px solid #facc15;
+    }
+
+    .q-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: clamp(11px, 1.4dvh, 12.5px);
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid;
+    }
+    .btn-listen {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    .btn-hint {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+    body.high-contrast .mini-btn {
+      background: #facc15;
+      color: #000000;
+      border-color: #facc15;
+    }
+
+    /* Question Text Area */
+    .q-display {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px 6px;
+    }
+    .q-text {
+      font-size: calc(clamp(20px, 3.6dvh, 34px) * var(--font-scale));
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+    .q-text.word-problem {
+      font-size: calc(clamp(15px, 2.3dvh, 22px) * var(--font-scale));
+      line-height: 1.42;
+    }
+
+    /* 4 Options Grid */
+    .options-grid {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(8px, 1.2dvh, 12px);
+      margin-top: 4px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: clamp(8px, 1.3dvh, 14px) clamp(10px, 1.5vw, 16px);
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: calc(clamp(15px, 2.3dvh, 22px) * var(--font-scale));
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: #eef2ff;
+      border-color: #6366f1;
+    }
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .opt-btn:disabled {
+      cursor: default;
+    }
+    body.high-contrast .opt-btn {
+      background: #000000;
+      color: #ffffff;
+      border: 2.5px solid #facc15;
+    }
+
+    .opt-letter {
+      width: clamp(24px, 3.3dvh, 32px);
+      height: clamp(24px, 3.3dvh, 32px);
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(12px, 1.6dvh, 14px);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    body.high-contrast .opt-letter {
+      background: #facc15;
+      color: #000000;
+      border-color: #facc15;
+    }
+
+    .opt-btn.correct {
+      background: #10b981 !important;
+      border-color: #059669 !important;
+      color: #ffffff !important;
+      animation: popWin 0.35s ease;
+    }
+    .opt-btn.correct .opt-letter {
+      background: #ffffff !important;
+      color: #059669 !important;
+      border-color: #ffffff !important;
+    }
+    .opt-btn.wrong {
+      background: #f43f5e !important;
+      border-color: #e11d48 !important;
+      color: #ffffff !important;
+      animation: shakeWrong 0.35s ease;
+    }
+    .opt-btn.wrong .opt-letter {
+      background: #ffffff !important;
+      color: #e11d48 !important;
+      border-color: #ffffff !important;
+    }
+    body.high-contrast .opt-btn.correct {
+      background: #facc15 !important;
+      color: #000000 !important;
+      border-color: #ffffff !important;
+    }
+    body.high-contrast .opt-btn.wrong {
+      background: #7f1d1d !important;
+      color: #ffffff !important;
+      border-color: #fca5a5 !important;
+    }
+
+    @keyframes popWin {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Feedback & Next Button Row */
+    .feedback-row {
+      flex-shrink: 0;
+      min-height: clamp(38px, 5dvh, 48px);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .feedback-msg {
+      flex: 1 1 auto;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: clamp(12px, 1.55dvh, 14px);
+      font-weight: 800;
+      display: none;
+    }
+    .feedback-msg.show {
+      display: block;
+    }
+    .feedback-msg.ok {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1.5px solid #6ee7b7;
+    }
+    .feedback-msg.err {
+      background: #ffe4e6;
+      color: #9f1239;
+      border: 1.5px solid #fda4af;
+    }
+    body.high-contrast .feedback-msg.ok,
+    body.high-contrast .feedback-msg.err {
+      background: #000000;
+      color: #facc15;
+      border: 2px solid #facc15;
+    }
+
+    .next-btn {
+      display: none;
+      padding: clamp(7px, 1dvh, 10px) 16px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      font-size: clamp(12px, 1.6dvh, 14.5px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      white-space: nowrap;
+    }
+    .next-btn.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    body.high-contrast .next-btn {
+      background: #facc15;
+      color: #000000;
+    }
+
+    /* FOOTER */
+    footer {
+      flex-shrink: 0;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      text-align: center;
+      padding: clamp(5px, 0.8dvh, 8px) 10px;
+      font-size: clamp(10.5px, 1.4dvh, 13px);
+      font-weight: 700;
+      border-top: 2px solid #f59e0b;
+      z-index: 20;
+    }
+    body.high-contrast footer {
+      background: #000000;
+      color: #facc15;
+      border-top: 2px solid #facc15;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 18px;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+    }
+    body.high-contrast .modal-box {
+      background: #000000;
+      color: #ffffff;
+      border: 3px solid #facc15;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    body.high-contrast .modal-head {
+      border-bottom-color: #facc15;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 900;
+    }
+    body.high-contrast .modal-title {
+      color: #facc15;
+    }
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    body.high-contrast .close-btn {
+      background: #facc15;
+      color: #000000;
+    }
+
+    .a11y-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      margin-bottom: 8px;
+    }
+    body.high-contrast .a11y-row {
+      background: #0a0a0a;
+      border-color: #facc15;
+    }
+    .a11y-info strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .a11y-info span {
+      display: block;
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    body.high-contrast .a11y-info span {
+      color: #fde047;
+    }
+
+    .toggle-switch {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1.5px solid #cbd5e1;
+      background: #e2e8f0;
+      color: #334155;
+      cursor: pointer;
+      min-width: 68px;
+    }
+    .toggle-switch.on {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+    body.high-contrast .toggle-switch.on {
+      background: #facc15;
+      color: #000000;
+      border-color: #facc15;
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .badge-item {
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      text-align: center;
+      opacity: 0.45;
+    }
+    .badge-item.unlocked {
+      opacity: 1;
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+    body.high-contrast .badge-item.unlocked {
+      background: #000000;
+      border-color: #facc15;
+      color: #facc15;
+    }
+    .badge-icon { font-size: 24px; }
+    .badge-name { font-size: 11px; font-weight: 900; margin-top: 3px; }
+    .badge-req { font-size: 9.5px; font-weight: 700; color: #64748b; }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Background Math Symbols -->
+  <div class="bg-symbols" aria-hidden="true">
+    <span class="bg-sym" style="top:14%;left:6%;font-size:38px;">+</span>
+    <span class="bg-sym" style="top:24%;right:8%;font-size:40px;animation-delay:1s;">−</span>
+    <span class="bg-sym" style="bottom:20%;left:9%;font-size:36px;animation-delay:2s;">×</span>
+    <span class="bg-sym" style="bottom:18%;right:7%;font-size:38px;animation-delay:1.5s;">÷</span>
+    <span class="bg-sym" style="top:54%;left:4%;font-size:32px;animation-delay:2.5s;">½</span>
+  </div>
+
+  <div id="app">
+    <!-- TWO-TIER HEADER: Row 1 = Clear Title, Row 2 = Sub-header Action Buttons -->
+    <header>
+      <div class="header-title-bar">
+        <div class="logo-badge" aria-hidden="true">∑</div>
+        <div class="title-wrap">
+          <h1 class="app-title">गणितमित्र</h1>
+          <div class="app-subtitle">इयत्ता १ ली ते ८ वी • स्वयंचलित काठिण्यपातळी व गेमिफाईड गणित</div>
+        </div>
+      </div>
+
+      <div class="sub-header-bar">
+        <button id="btn-a11y" class="pill-btn btn-a11y" type="button" title="दिव्यांगस्नेही सुविधा (Accessibility)">
+          ♿ दिव्यांगस्नेही <span id="a11y-dot" class="a11y-dot"></span>
+        </button>
+
+        <button id="btn-script" class="pill-btn" type="button" title="अंक पद्धती बदला">
+          अंक: <span id="script-label">१२३</span>
+        </button>
+
+        <button id="btn-sound" class="pill-btn" type="button" title="आवाज चालू/बंद">
+          🔊 आवाज
+        </button>
+
+        <div class="stat-pill stat-level">
+          🎯 स्तर: <span id="hdr-level">१</span>/८
+        </div>
+
+        <div class="stat-pill stat-score">
+          ⭐ गुण: <span id="hdr-score">०</span>
+        </div>
+
+        <button id="btn-badges" class="stat-pill stat-badges" type="button">
+          🏆 बक्षिसे (<span id="hdr-badge-count">०</span>/६)
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN VIEWPORT -->
+    <main>
+      <!-- HOME SCREEN -->
+      <section id="home-view" aria-label="मुख्य पान">
+        <div class="welcome-banner">
+          <div class="welcome-text">
+            <h2>नमस्कार बालमित्रांनो! आज कोणता गणित खेळ खेळायचा?</h2>
+            <p>कोणत्याही एका पेटीवर क्लिक करा — उदाहरणे लगेच सुरू होतील!</p>
+          </div>
+          <div class="adaptive-tag">🧠 तुमच्या क्षमतेनुसार काठिण्यपातळी आपोआप बदलते</div>
+        </div>
+
+        <div class="topics-grid" id="topics-grid"></div>
+      </section>
+
+      <!-- PRACTICE SCREEN -->
+      <section id="practice-view" aria-label="सराव विभाग">
+        <div class="practice-topbar">
+          <button id="btn-back" class="back-btn" type="button">⬅ मुख्य पान</button>
+          <div id="prac-topic-badge" class="topic-badge">बेरीज</div>
+          <div class="streak-pill">🔥 सलग बरोबर: <span id="prac-streak">०</span></div>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-labels">
+            <span id="prac-grade-label">इयत्ता १ ली पातळी (खूप सोपे)</span>
+            <span>स्तर <span id="prac-level">१</span> / ८</span>
+          </div>
+          <div class="progress-track">
+            <div id="prac-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="q-header">
+            <span class="q-num">उदाहरण क्रमांक <span id="prac-qnum">१</span></span>
+            <div class="q-actions">
+              <button id="btn-speak-q" class="mini-btn btn-listen" type="button">🗣️ ऐका</button>
+              <button id="btn-hint" class="mini-btn btn-hint" type="button">💡 मदत / स्पष्टीकरण</button>
+            </div>
+          </div>
+
+          <div class="q-display">
+            <div id="q-text" class="q-text">५ + ३ = ?</div>
+          </div>
+
+          <div class="options-grid" id="options-grid"></div>
+
+          <div class="feedback-row">
+            <div id="feedback-msg" class="feedback-msg" role="status"></div>
+            <button id="btn-next" class="next-btn" type="button">पुढील उदाहरण ➔</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      © Vrushabh H. Borkar, Graduate Teacher, ZP Upper Primary School, Mohgaon (Tilli), Block - Goregaon, Dist - Gondia
+    </footer>
+  </div>
+
+  <!-- SPECIALLY ABLED MODAL -->
+  <div id="modal-a11y" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="a11y-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="a11y-modal-title" class="modal-title">♿ दिव्यांगस्नेही विशेष सुविधा</div>
+        <button class="close-btn" data-close="modal-a11y" type="button">✕</button>
+      </div>
+
+      <div class="a11y-row">
+        <div class="a11y-info">
+          <strong>🗣️ बोलणारे गणित (शुद्ध मराठी आवाज)</strong>
+          <span>सर्व संख्या शुद्ध मराठीत (उदा. ११ = अकरा) वाचून दाखवते</span>
+        </div>
+        <button id="tog-tts" class="toggle-switch" type="button">बंद</button>
+      </div>
+
+      <div class="a11y-row">
+        <div class="a11y-info">
+          <strong>🌓 उच्च कॉन्ट्रास्ट रंग (High Contrast)</strong>
+          <span>अल्पदृष्टी विद्यार्थ्यांसाठी काळ्या पार्श्वभूमीवर चमकदार पिवळा रंग</span>
+        </div>
+        <button id="tog-hc" class="toggle-switch" type="button">बंद</button>
+      </div>
+
+      <div class="a11y-row">
+        <div class="a11y-info">
+          <strong>🔠 मोठे अक्षर (Large Text)</strong>
+          <span>प्रश्न, अंक आणि पर्यायांची बटणे अधिक मोठी दिसतात</span>
+        </div>
+        <button id="tog-lt" class="toggle-switch" type="button">बंद</button>
+      </div>
+
+      <div class="a11y-row">
+        <div class="a11y-info">
+          <strong>⏸️ ॲनिमेशन थांबवा (Reduce Motion)</strong>
+          <span>हालचाल व चमकणाऱ्या कन्फेटीची संवेदनशीलता असणाऱ्यांसाठी</span>
+        </div>
+        <button id="tog-rm" class="toggle-switch" type="button">बंद</button>
+      </div>
+
+      <div style="font-size:11.5px;font-weight:700;color:#475569;background:#f1f5f9;padding:8px 10px;border-radius:10px;margin-top:6px;">
+        ⌨️ <strong>कीबोर्ड शॉर्टकट्स:</strong> पर्यायासाठी <b>A, B, C, D</b> किंवा <b>1-4</b> | ऐकण्यासाठी <b>Space</b> | मदतीसाठी <b>H</b> | पुढे जाण्यासाठी <b>Enter</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- HINT MODAL -->
+  <div id="modal-hint" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hint-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="hint-modal-title" class="modal-title">💡 सोपे स्पष्टीकरण (मदत)</div>
+        <button class="close-btn" data-close="modal-hint" type="button">✕</button>
+      </div>
+      <p id="hint-body" style="font-size:15px;font-weight:700;line-height:1.5;margin-bottom:14px;"></p>
+      <button class="next-btn show" style="width:100%;justify-content:center;" data-close="modal-hint" type="button">समजले! आता सोडवूया 👍🏻</button>
+    </div>
+  </div>
+
+  <!-- BADGES MODAL -->
+  <div id="modal-badges" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="badges-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="badges-modal-title" class="modal-title">🏆 तुमची कमावलेली बक्षिसे व पदके</div>
+        <button class="close-btn" data-close="modal-badges" type="button">✕</button>
+      </div>
+      <div id="badges-grid" class="badges-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // 1. PURE MARATHI NUMBER-TO-WORDS ENGINE (0 to 99999 + Negatives + Fractions)
+      const MARATHI_0_99 = [
+        "शून्य", "एक", "दोन", "तीन", "चार", "पाच", "सहा", "सात", "आठ", "नऊ",
+        "दहा", "अकरा", "बारा", "तेरा", "चौदा", "पंधरा", "सोळा", "सतरा", "अठरा", "एकोणीस",
+        "वीस", "एकवीस", "बावीस", "तेवीस", "चोवीस", "पंचवीस", "सव्वीस", "सत्तावीस", "अठ्ठावीस", "एकोणतीस",
+        "तीस", "एकतीस", "बत्तीस", "तेहतीस", "चौतीस", "पस्तीस", "छत्तीस", "सदतीस", "अडतीस", "एकोणचाळीस",
+        "चाळीस", "एक्केचाळीस", "बेचाळीस", "त्रेचाळीस", "चव्वेचाळीस", "पंचेचाळीस", "सेहेचाळीस", "सत्तेचाळीस", "अठ्ठेचाळीस", "एकोणपन्नास",
+        "पन्नास", "एक्कावन्न", "बावन्न", "त्रेपन्न", "चोपन्न", "पंचावन्न", "छप्पन्न", "सत्तावन्न", "अठ्ठावन्न", "एकोणसाठ",
+        "साठ", "एकसष्ट", "बासष्ट", "त्रेसष्ट", "चौसष्ट", "पासष्ट", "सहासष्ट", "सदुसष्ट", "अडुसष्ट", "एकोणसत्तर",
+        "सत्तर", "एक्काहत्तर", "बाहत्तर", "त्र्याहत्तर", "चौऱ्याहत्तर", "पंचाहत्तर", "शहात्तर", "सत्याहत्तर", "अठ्ठ्याहत्तर", "एकोणऐंशी",
+        "ऐंशी", "एक्क्याऐंशी", "ब्याऐंशी", "त्र्याऐंशी", "चौऱ्याऐंशी", "पंचाऐंशी", "शहाऐंशी", "सत्याऐंशी", "अठ्ठ्याऐंशी", "एकोणनव्वद",
+        "नव्वद", "एक्क्याण्णव", "ब्याण्णव", "त्र्याण्णव", "चौऱ्याण्णव", "पंचाण्णव", "शहाण्णव", "सत्याण्णव", "अठ्ठ्याण्णव", "नव्व्याण्णव"
+      ];
+
+      function intToMarathiWords(num) {
+        if (isNaN(num)) return "";
+        if (num < 0) return "ऋण " + intToMarathiWords(Math.abs(num));
+        if (num < 100) return MARATHI_0_99[num];
+        if (num === 100) return "शंभर";
+        if (num < 1000) {
+          const h = Math.floor(num / 100);
+          const rem = num % 100;
+          const hPrefix = h === 1 ? "एकशे" : (h === 2 ? "दोनशे" : MARATHI_0_99[h] + "शे");
+          return rem === 0 ? (h === 1 ? "शंभर" : hPrefix) : hPrefix + " " + intToMarathiWords(rem);
+        }
+        if (num < 100000) {
+          const th = Math.floor(num / 1000);
+          const rem = num % 1000;
+          const thPart = intToMarathiWords(th) + " हजार";
+          return rem === 0 ? thPart : thPart + " " + intToMarathiWords(rem);
+        }
+        return String(num);
+      }
+
+      const DEV_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+      function devToAscii(str) {
+        return String(str).replace(/[०-९]/g, ch => DEV_DIGITS.indexOf(ch));
+      }
+
+      function convertTextToMarathiSpeech(rawText) {
+        let txt = devToAscii(rawText);
+        txt = txt.replace(/-\s*(\d+)\s*\/\s*(\d+)/g, (_, n, d) => {
+          return "ऋण " + intToMarathiWords(parseInt(n, 10)) + " छेद " + intToMarathiWords(parseInt(d, 10));
+        });
+        txt = txt.replace(/(\d+)\s*\/\s*(\d+)/g, (_, n, d) => {
+          return intToMarathiWords(parseInt(n, 10)) + " छेद " + intToMarathiWords(parseInt(d, 10));
+        });
+        txt = txt.replace(/\(\s*-\s*(\d+)\s*\)/g, (_, n) => "कंसात ऋण " + intToMarathiWords(parseInt(n, 10)));
+        txt = txt.replace(/(^|[\s=:+×÷(])-\s*(\d+)/g, (_, pre, n) => pre + " ऋण " + intToMarathiWords(parseInt(n, 10)));
+        txt = txt.replace(/\d+/g, (m) => intToMarathiWords(parseInt(m, 10)));
+        txt = txt
+          .replace(/\+/g, " अधिक ")
+          .replace(/−/g, " वजा ")
+          .replace(/×/g, " गुणिले ")
+          .replace(/÷/g, " भागिले ")
+          .replace(/=/g, " बरोबर ")
+          .replace(/\?/g, " किती ");
+        return txt.replace(/\s+/g, " ").trim();
+      }
+
+      // 2. TOPICS & GRADE LABELS
+      const TOPICS = [
+        { id: "add", title: "बेरीज", symbol: "+", grad: "grad-add", desc: "एक अंकी ते चार अंकी संख्यांची सोपी व हातच्याची बेरीज" },
+        { id: "sub", title: "वजाबाकी", symbol: "−", grad: "grad-sub", desc: "साधी आणि उसना घेऊन करायची मजेशीर वजाबाकी" },
+        { id: "mul", title: "गुणाकार", symbol: "×", grad: "grad-mul", desc: "पाढे, एक अंकी व दोन अंकी संख्यांचा झटपट गुणाकार" },
+        { id: "div", title: "भागाकार", symbol: "÷", grad: "grad-div", desc: "समान वाटणी आणि अचूक भागाकाराचा सराव" },
+        { id: "int", title: "पूर्णांक संख्यावरील क्रिया", symbol: "±", grad: "grad-int", desc: "धन (+) आणि ऋण (−) संख्यांची बेरीज, वजाबाकी व गुणाकार" },
+        { id: "frac", title: "अपूर्णांकावरील क्रिया", symbol: "½", grad: "grad-frac", desc: "समच्छेद व भिन्नच्छेद अपूर्णांकांची बेरीज आणि वजाबाकी" }
+      ];
+
+      const GRADE_LABELS = {
+        1: "इयत्ता १ ली पातळी (खूप सोपे)",
+        2: "इयत्ता २ री पातळी (सोपे)",
+        3: "इयत्ता ३ री पातळी (प्राथमिक)",
+        4: "इयत्ता ४ थी पातळी (मध्यम)",
+        5: "इयत्ता ५ वी पातळी (सराव स्तर)",
+        6: "इयत्ता ६ वी पातळी (प्रगत स्तर)",
+        7: "इयत्ता ७ वी पातळी (कठीण स्तर)",
+        8: "इयत्ता ८ वी पातळी (तज्ज्ञ स्तर)"
+      };
+
+      const BADGES = [
+        { id: "b1", icon: "🌱", name: "गणित अंकुर", req: "१ बरोबर उत्तर", check: s => s.totalCorrect >= 1 },
+        { id: "b2", icon: "🔥", name: "हॅटट्रिक वीर", req: "सलग ३ बरोबर", check: s => s.bestStreak >= 3 },
+        { id: "b3", icon: "⭐", name: "गणित तारा", req: "५० गुण मिळवा", check: s => s.score >= 50 },
+        { id: "b4", icon: "🚀", name: "स्तर विजेता", req: "स्तर ४ गाठा", check: s => s.maxLevel >= 4 },
+        { id: "b5", icon: "👑", name: "गणित सम्राट", req: "स्तर ७ गाठा", check: s => s.maxLevel >= 7 },
+        { id: "b6", icon: "🏆", name: "प्रदर्शन चॅम्पियन", req: "१५० गुण मिळवा", check: s => s.score >= 150 }
+      ];
+
+      // 3. STATE
+      const state = {
+        useDevanagari: true,
+        soundOn: true,
+        score: 0,
+        totalCorrect: 0,
+        streak: 0,
+        bestStreak: 0,
+        wrongInRow: 0,
+        currentTopic: null,
+        topicLevels: { add: 1, sub: 1, mul: 1, div: 1, int: 1, frac: 1 },
+        qCount: 0,
+        currentQ: null,
+        answered: false,
+        a11y: { tts: false, hc: false, lt: false, rm: false }
+      };
+
+      function fmtNum(str) {
+        const s = String(str);
+        if (!state.useDevanagari) return devToAscii(s);
+        return s.replace(/[0-9]/g, d => DEV_DIGITS[parseInt(d, 10)]);
+      }
+
+      // 4. WEB AUDIO & MARATHI TTS
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          if (type === "win") {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+              gain.gain.setValueAtTime(0.16, now + idx * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + idx * 0.08);
+              osc.stop(now + idx * 0.08 + 0.26);
+            });
+          } else if (type === "wrong") {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(150, now + 0.28);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.31);
+          } else {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          }
+        } catch (e) {}
+      }
+
+      let preferredMarathiVoice = null;
+      function loadMarathiVoice() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        preferredMarathiVoice =
+          voices.find(v => v.lang && v.lang.toLowerCase().includes("mr")) ||
+          voices.find(v => v.name && v.name.toLowerCase().includes("marathi")) ||
+          voices.find(v => v.lang && v.lang.toLowerCase().includes("hi-in")) ||
+          null;
+      }
+      if ("speechSynthesis" in window) {
+        loadMarathiVoice();
+        window.speechSynthesis.onvoiceschanged = loadMarathiVoice;
+      }
+
+      function speakMarathi(rawText, force = false) {
+        if (!force && !state.a11y.tts) return;
+        if (!("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const spokenText = convertTextToMarathiSpeech(rawText);
+          const utter = new SpeechSynthesisUtterance(spokenText);
+          utter.lang = "mr-IN";
+          if (preferredMarathiVoice) utter.voice = preferredMarathiVoice;
+          utter.rate = 0.92;
+          utter.pitch = 1.02;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      // 5. CONFETTI ENGINE WITH INSTANT CLEAR ON NEXT QUESTION
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      let confettiParticles = [];
+      let confettiRaf = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function clearConfetti() {
+        confettiParticles = [];
+        if (confettiRaf) {
+          cancelAnimationFrame(confettiRaf);
+          confettiRaf = null;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function launchConfetti() {
+        if (state.a11y.rm) return;
+        clearConfetti();
+        const colors = ["#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#8b5cf6", "#ef4444"];
+        for (let i = 0; i < 65; i++) {
+          confettiParticles.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.42,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 11 - 3,
+            size: Math.random() * 7 + 5,
+            color: colors[i % colors.length],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 12
+          });
+        }
+        function step() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiParticles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.36;
+            p.rot += p.vrot;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          });
+          confettiParticles = confettiParticles.filter(p => p.y < canvas.height + 20);
+          if (confettiParticles.length > 0) {
+            confettiRaf = requestAnimationFrame(step);
+          } else {
+            confettiRaf = null;
+          }
+        }
+        confettiRaf = requestAnimationFrame(step);
+      }
+
+      // 6. ADAPTIVE QUESTION GENERATOR (LEVELS 1 TO 8)
+      function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { const t = b; b = a % b; a = t; }
+        return a || 1;
+      }
+
+      function makeNumericOptions(ans) {
+        const set = new Set([ans]);
+        const offsets = [-10, -5, -3, -2, -1, 1, 2, 3, 5, 10];
+        let guard = 0;
+        while (set.size < 4 && guard < 60) {
+          guard++;
+          const cand = ans + offsets[rand(0, offsets.length - 1)];
+          if (cand !== ans) set.add(cand);
+        }
+        while (set.size < 4) set.add(ans + set.size + 1);
+        return Array.from(set).sort(() => Math.random() - 0.5).map(String);
+      }
+
+      function generateQuestion(topicId, level) {
+        let text = "", ansStr = "", options = [], hint = "", isWord = false;
+
+        if (topicId === "add") {
+          if (level === 1) {
+            const a = rand(1, 9), b = rand(1, 9);
+            text = `${a} + ${b} = ?`; ansStr = String(a + b);
+            hint = `${a} बोटे मोजा आणि त्यापुढे आणखी ${b} बोटे मोजा. एकूण ${a + b} होतात.`;
+          } else if (level === 2) {
+            const a = rand(10, 35), b = rand(2, 9);
+            text = `${a} + ${b} = ?`; ansStr = String(a + b);
+            hint = `${a} च्या पुढे ${b} घरे मोजा, उत्तर ${a + b} मिळेल.`;
+          } else if (level === 3) {
+            const a = rand(15, 55), b = rand(12, 44);
+            text = `${a} + ${b} = ?`; ansStr = String(a + b);
+            hint = `आधी एकक स्थानांची बेरीज करा, मग दशक स्थानांची बेरीज करा. उत्तर ${a + b}.`;
+          } else if (level === 4) {
+            const a = rand(38, 89), b = rand(25, 79);
+            text = `${a} + ${b} = ?`; ansStr = String(a + b);
+            hint = `एककांची बेरीज १० पेक्षा मोठी आल्यास १ हातचा दशक स्थानावर द्या.`;
+          } else if (level === 5) {
+            const a = rand(120, 450), b = rand(110, 420);
+            text = `${a} + ${b} = ?`; ansStr = String(a + b);
+            hint = `एकक, दशक आणि शतक या क्रमाने उभी मांडणी करून बेरीज करा.`;
+          } else if (level === 6) {
+            const a = rand(25, 65), b = rand(15, 45);
+            isWord = true;
+            text = `शेतात आंब्याची ${a} झाडे आणि पेरूची ${b} झाडे आहेत. तर शेतात एकूण झाडे किती?`;
+            ansStr = String(a + b);
+            hint = `एकूण झाडे काढण्यासाठी दोन्ही संख्यांची बेरीज (${a} + ${b}) करा.`;
+          } else if (level === 7) {
+            const a = rand(1250, 4500), b = rand(1120, 3800);
+            text = `${a} + ${b} = ?`; ansStr = String(a + b);
+            hint = `चार अंकी संख्यांची एककाकडून हजारोंकडे उभी मांडणी करून बेरीज करा.`;
+          } else {
+            const a = rand(120, 350), b = rand(80, 240), c = rand(45, 150);
+            isWord = true;
+            text = `शाळेच्या ग्रंथालयात गोष्टींची ${a}, विज्ञानाची ${b} व गणिताची ${c} पुस्तके आहेत. एकूण पुस्तके किती?`;
+            ansStr = String(a + b + c);
+            hint = `तिन्ही प्रकारच्या पुस्तकांची एकत्र बेरीज (${a} + ${b} + ${c}) करा.`;
+          }
+          options = makeNumericOptions(parseInt(ansStr, 10));
+        }
+
+        else if (topicId === "sub") {
+          if (level === 1) {
+            const b = rand(1, 5), a = b + rand(1, 5);
+            text = `${a} − ${b} = ?`; ansStr = String(a - b);
+            hint = `${a} वस्तूंमधून ${b} वस्तू बाजूला काढा. उरलेल्या वस्तू ${a - b} आहेत.`;
+          } else if (level === 2) {
+            const b = rand(2, 9), a = rand(12, 25);
+            text = `${a} − ${b} = ?`; ansStr = String(a - b);
+            hint = `${a} पासून ${b} पावले मागे मोजा, उत्तर ${a - b} येईल.`;
+          } else if (level === 3) {
+            const b = rand(11, 34), a = rand(45, 89);
+            text = `${a} − ${b} = ?`; ansStr = String(a - b);
+            hint = `एककातून एकक आणि दशकातून दशक वजा करा.`;
+          } else if (level === 4) {
+            const a = rand(52, 94), b = rand(17, 48);
+            text = `${a} − ${b} = ?`; ansStr = String(a - b);
+            hint = `वरचा एकक लहान असल्यास दशकाकडून १ उसना (१०) घ्या आणि वजाबाकी करा.`;
+          } else if (level === 5) {
+            const a = rand(350, 890), b = rand(125, 340);
+            text = `${a} − ${b} = ?`; ansStr = String(a - b);
+            hint = `एकक, दशक आणि शतक या क्रमाने उभी मांडणी करून वजाबाकी करा.`;
+          } else if (level === 6) {
+            const a = rand(60, 100), b = rand(24, 55);
+            isWord = true;
+            text = `राजूकडे ${a} रुपये होते. त्यातून त्याने ${b} रुपयांची वही घेतली. तर त्याच्याकडे किती रुपये उरले?`;
+            ansStr = String(a - b);
+            hint = `उरलेले रुपये काढण्यासाठी एकूण रुपयांमधून खर्च (${a} − ${b}) वजा करा.`;
+          } else if (level === 7) {
+            const a = rand(2500, 6800), b = rand(1145, 2450);
+            text = `${a} − ${b} = ?`; ansStr = String(a - b);
+            hint = `मोठ्या संख्येतून लहान संख्या उभी मांडणी करून वजा करा.`;
+          } else {
+            const a = rand(500, 1000), b = rand(120, 260), c = rand(90, 210);
+            isWord = true;
+            text = `एका टोपलीत ${a} आंबे होते. त्यातील ${b} आंबे सकाळी व ${c} आंबे संध्याकाळी विकले गेले. टोपलीत किती आंबे उरले?`;
+            ansStr = String(a - b - c);
+            hint = `आधी विकलेल्या आंब्यांची बेरीज (${b} + ${c}) करा आणि ती ${a} मधून वजा करा.`;
+          }
+          options = makeNumericOptions(parseInt(ansStr, 10));
+        }
+
+        else if (topicId === "mul") {
+          if (level === 1) {
+            const a = rand(2, 5), b = rand(1, 5);
+            text = `${a} × ${b} = ?`; ansStr = String(a * b);
+            hint = `${a} चा पाढा ${b} पर्यंत म्हणा. (${a} गुणिले ${b} बरोबर ${a * b}).`;
+          } else if (level === 2) {
+            const a = rand(2, 9), b = rand(2, 6);
+            text = `${a} × ${b} = ?`; ansStr = String(a * b);
+            hint = `${a} ही संख्या ${b} वेळा घेऊन बेरीज करा किंवा ${a} चा पाढा म्हणा.`;
+          } else if (level === 3) {
+            const a = rand(6, 10), b = rand(4, 9);
+            text = `${a} × ${b} = ?`; ansStr = String(a * b);
+            hint = `${a} चा पाढा ${b} पर्यंत अचूक म्हणा.`;
+          } else if (level === 4) {
+            const a = rand(12, 24), b = rand(3, 7);
+            text = `${a} × ${b} = ?`; ansStr = String(a * b);
+            hint = `आधी ${b} ने एककाला गुणा, नंतर दशकाला गुणा आणि हातचा मिळवा.`;
+          } else if (level === 5) {
+            const a = rand(25, 65), b = rand(4, 9);
+            text = `${a} × ${b} = ?`; ansStr = String(a * b);
+            hint = `उभी मांडणी करून ${b} ने एकक व दशक स्थानांना गुणा.`;
+          } else if (level === 6) {
+            const a = rand(8, 15), b = rand(6, 12);
+            isWord = true;
+            text = `एका रांगेत ${a} मुले उभी आहेत. अशा ${b} रांगांमध्ये एकूण किती मुले असतील?`;
+            ansStr = String(a * b);
+            hint = `एका रांगेतील मुले × एकूण रांगा (${a} × ${b}) असा गुणाकार करा.`;
+          } else if (level === 7) {
+            const a = rand(14, 32), b = rand(11, 19);
+            text = `${a} × ${b} = ?`; ansStr = String(a * b);
+            hint = `दोन अंकी गुणाकार करताना आधी एककाने गुणा, मग दशकाने गुणून बेरीज करा.`;
+          } else {
+            const a = rand(115, 240), b = rand(12, 18);
+            isWord = true;
+            text = `एका पेटीत ${a} संत्री मावतात, तर अशा ${b} पेट्यांमध्ये एकूण किती संत्री मावतील?`;
+            ansStr = String(a * b);
+            hint = `एका पेटीतील संत्री × एकूण पेट्या (${a} × ${b}) यांचा गुणाकार करा.`;
+          }
+          options = makeNumericOptions(parseInt(ansStr, 10));
+        }
+
+        else if (topicId === "div") {
+          if (level === 1) {
+            const b = 2, ans = rand(1, 5), a = b * ans;
+            text = `${a} ÷ ${b} = ?`; ansStr = String(ans);
+            hint = `${a} वस्तूंचे ${b} समान भाग केल्यास प्रत्येक भागात ${ans} वस्तू येतात.`;
+          } else if (level === 2) {
+            const b = rand(2, 4), ans = rand(2, 6), a = b * ans;
+            text = `${a} ÷ ${b} = ?`; ansStr = String(ans);
+            hint = `${b} च्या पाढ्यात ${a} कितव्या स्थानावर येतो ते पहा.`;
+          } else if (level === 3) {
+            const b = rand(3, 7), ans = rand(3, 9), a = b * ans;
+            text = `${a} ÷ ${b} = ?`; ansStr = String(ans);
+            hint = `${b} ने ${a} ला पूर्ण भाग द्या.`;
+          } else if (level === 4) {
+            const b = rand(4, 9), ans = rand(6, 12), a = b * ans;
+            text = `${a} ÷ ${b} = ?`; ansStr = String(ans);
+            hint = `${b} चा पाढा म्हणून ${a} ला भाग द्या.`;
+          } else if (level === 5) {
+            const b = rand(5, 9), ans = rand(12, 24), a = b * ans;
+            text = `${a} ÷ ${b} = ?`; ansStr = String(ans);
+            hint = `आधी शतक/दशक स्थानाला भाग द्या आणि नंतर उरलेल्या संख्येला भाग द्या.`;
+          } else if (level === 6) {
+            const b = rand(4, 8), ans = rand(7, 15), a = b * ans;
+            isWord = true;
+            text = `${a} लाडू ${b} मुलांना समान वाटले, तर प्रत्येक मुलाला किती लाडू मिळतील?`;
+            ansStr = String(ans);
+            hint = `समान वाटणी करण्यासाठी ${a} ला ${b} ने भागा (${a} ÷ ${b}).`;
+          } else if (level === 7) {
+            const b = rand(11, 16), ans = rand(12, 22), a = b * ans;
+            text = `${a} ÷ ${b} = ?`; ansStr = String(ans);
+            hint = `${b} चा पाढा तयार करून ${a} ला भाग द्या.`;
+          } else {
+            const b = rand(12, 18), ans = rand(15, 30), a = b * ans;
+            isWord = true;
+            text = `एका बागेत ${a} रोपे एका रांगेत ${b} याप्रमाणे लावली, तर एकूण किती रांगा तयार होतील?`;
+            ansStr = String(ans);
+            hint = `एकूण रोपे ÷ एका रांगेतील रोपे (${a} ÷ ${b}) असा भागाकार करा.`;
+          }
+          options = makeNumericOptions(parseInt(ansStr, 10));
+        }
+
+        else if (topicId === "int") {
+          let ans = 0;
+          if (level <= 2) {
+            const a = rand(4, 12), b = rand(1, a - 1);
+            ans = a - b;
+            text = `(+${a}) + (−${b}) = ?`;
+            hint = `धन ${a} मधून ऋण ${b} वजा करा. मोठ्या संख्येचे (+) चिन्ह द्या.`;
+          } else if (level <= 4) {
+            const a = rand(2, 9), b = rand(a + 2, 15);
+            ans = a - b;
+            text = `${a} − ${b} = ?`;
+            hint = `लहान संख्येतून मोठी संख्या वजा करताना फरक काढून मोठ्या संख्येचे ऋण (−) चिन्ह द्या.`;
+          } else if (level <= 6) {
+            const a = -rand(3, 12), b = -rand(2, 10);
+            ans = a + b;
+            text = `(${a}) + (${b}) = ?`;
+            hint = `दोन ऋण संख्यांची बेरीज करताना दोघांची बेरीज करा आणि उत्तराला ऋण (−) चिन्ह द्या.`;
+          } else if (level === 7) {
+            const a = -rand(4, 12), b = -rand(3, 10);
+            ans = a - b;
+            text = `(${a}) − (${b}) = ?`;
+            hint = `वजा ऋण म्हणजे अधिक होते: (${a}) + ${Math.abs(b)} करा.`;
+          } else {
+            const a = -rand(3, 9), b = -rand(2, 8);
+            ans = a * b;
+            text = `(${a}) × (${b}) = ?`;
+            hint = `दोन ऋण संख्यांचा गुणाकार नेहमी धन (+) संख्या येतो.`;
+          }
+          ansStr = String(ans);
+          options = makeNumericOptions(ans);
+        }
+
+        else if (topicId === "frac") {
+          let n1 = 1, d1 = 4, n2 = 1, d2 = 4, op = "+";
+          if (level <= 2) {
+            d1 = d2 = rand(3, 6);
+            n1 = rand(1, d1 - 2);
+            n2 = rand(1, d1 - n1);
+            op = "+";
+            hint = `छेद समान (${d1}) असल्यामुळे फक्त अंशांची बेरीज (${n1} + ${n2}) करा आणि छेद ${d1} तसाच ठेवा.`;
+          } else if (level <= 4) {
+            d1 = d2 = rand(5, 9);
+            n2 = rand(1, d1 - 3);
+            n1 = rand(n2 + 1, d1 - 1);
+            op = "−";
+            hint = `छेद समान (${d1}) असल्यामुळे अंशांची वजाबाकी (${n1} − ${n2}) करा आणि छेद ${d1} तसाच ठेवा.`;
+          } else if (level <= 6) {
+            d1 = rand(2, 4);
+            d2 = d1 * 2;
+            n1 = rand(1, d1 - 1);
+            n2 = 1;
+            op = "+";
+            hint = `आधी पहिल्या अपूर्णांकाला २ ने गुणून छेद समान (${d2}) करा आणि मग बेरीज करा.`;
+          } else {
+            d1 = 3; d2 = 4;
+            n1 = rand(1, 2); n2 = rand(1, 2);
+            op = "+";
+            hint = `तिरकस गुणाकार करून छेद समान (१२) करा आणि मग अंशांची बेरीज करा.`;
+          }
+
+          const rawNum = op === "+" ? (n1 * d2 + n2 * d1) : (n1 * d2 - n2 * d1);
+          const rawDen = d1 * d2;
+          const g = gcd(rawNum, rawDen);
+          const fn = rawNum / g;
+          const fd = rawDen / g;
+          ansStr = fd === 1 ? String(fn) : `${fn}/${fd}`;
+          text = `${n1}/${d1} ${op} ${n2}/${d2} = ?`;
+
+          const optSet = new Set([ansStr]);
+          const fake1 = `${n1 + n2}/${d1 + d2}`;
+          const fake2 = `${fn + 1}/${fd}`;
+          const fake3 = `${Math.max(1, fn - 1)}/${fd + 1}`;
+          const fake4 = `${fn + 2}/${fd + 2}`;
+          [fake1, fake2, fake3, fake4].forEach(f => {
+            if (optSet.size < 4 && f !== ansStr) optSet.add(f);
+          });
+          let extra = 1;
+          while (optSet.size < 4) {
+            optSet.add(`${fn + extra}/${fd + 1}`);
+            extra++;
+          }
+          options = Array.from(optSet).sort(() => Math.random() - 0.5);
+        }
+
+        return { text, ansStr, options, hint, isWord };
+      }
+
+      // 7. RENDER FUNCTIONS
+      function updateHeaderUI() {
+        const curLvl = state.currentTopic
+          ? state.topicLevels[state.currentTopic]
+          : Math.max(...Object.values(state.topicLevels));
+        document.getElementById("hdr-level").textContent = fmtNum(curLvl);
+        document.getElementById("hdr-score").textContent = fmtNum(state.score);
+        document.getElementById("script-label").textContent = state.useDevanagari ? "१२३" : "123";
+        document.getElementById("btn-sound").textContent = state.soundOn ? "🔊 आवाज" : "🔇 शांत";
+
+        const maxLevel = Math.max(...Object.values(state.topicLevels));
+        const unlockedCount = BADGES.filter(b => b.check({ ...state, maxLevel })).length;
+        document.getElementById("hdr-badge-count").textContent = fmtNum(unlockedCount);
+
+        const anyA11y = state.a11y.tts || state.a11y.hc || state.a11y.lt || state.a11y.rm;
+        document.getElementById("a11y-dot").classList.toggle("active", anyA11y);
+      }
+
+      function renderHome() {
+        const grid = document.getElementById("topics-grid");
+        grid.innerHTML = "";
+        TOPICS.forEach(t => {
+          const lvl = state.topicLevels[t.id];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `topic-card ${t.grad}`;
+          btn.innerHTML = `
+            <div class="card-top">
+              <div class="card-symbol">${t.symbol}</div>
+              <span class="card-lvl-pill">स्तर ${fmtNum(lvl)}/८</span>
+            </div>
+            <div class="card-mid">
+              <div class="card-title">${t.title}</div>
+              <div class="card-desc">${t.desc}</div>
+            </div>
+            <div class="card-bot">
+              <span>सराव सुरू करा</span>
+              <span>➔</span>
+            </div>
+          `;
+          btn.addEventListener("click", () => startTopic(t.id));
+          grid.appendChild(btn);
+        });
+        updateHeaderUI();
+      }
+
+      function loadNextQuestion() {
+        clearConfetti();
+        state.answered = false;
+        state.qCount += 1;
+        const topicId = state.currentTopic;
+        const lvl = state.topicLevels[topicId];
+        state.currentQ = generateQuestion(topicId, lvl);
+
+        document.getElementById("prac-level").textContent = fmtNum(lvl);
+        document.getElementById("prac-grade-label").textContent = GRADE_LABELS[lvl];
+        document.getElementById("prac-progress-fill").style.width = `${(lvl / 8) * 100}%`;
+        document.getElementById("prac-qnum").textContent = fmtNum(state.qCount);
+        document.getElementById("prac-streak").textContent = fmtNum(state.streak);
+
+        const qEl = document.getElementById("q-text");
+        qEl.textContent = fmtNum(state.currentQ.text);
+        qEl.classList.toggle("word-problem", state.currentQ.isWord);
+
+        const fb = document.getElementById("feedback-msg");
+        fb.className = "feedback-msg";
+        fb.textContent = "";
+
+        const nextBtn = document.getElementById("btn-next");
+        nextBtn.classList.remove("show");
+
+        const optGrid = document.getElementById("options-grid");
+        optGrid.innerHTML = "";
+        const letters = ["अ", "ब", "क", "ड"];
+
+        state.currentQ.options.forEach((optVal, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.dataset.val = optVal;
+          btn.innerHTML = `
+            <span class="opt-letter">${letters[idx]}</span>
+            <span>${fmtNum(optVal)}</span>
+          `;
+          btn.addEventListener("click", () => handleAnswer(optVal, btn));
+          optGrid.appendChild(btn);
+        });
+
+        updateHeaderUI();
+
+        if (state.a11y.tts) {
+          const optsSpeech = state.currentQ.options
+            .map((o, i) => `पर्याय ${letters[i]}, ${o}`)
+            .join(". ");
+          speakMarathi(`उदाहरण क्रमांक ${state.qCount}. ${state.currentQ.text}. ${optsSpeech}`);
+        }
+      }
+
+      function startTopic(topicId) {
+        playTone("click");
+        state.currentTopic = topicId;
+        state.qCount = 0;
+        const topic = TOPICS.find(t => t.id === topicId);
+
+        document.getElementById("home-view").style.display = "none";
+        const pv = document.getElementById("practice-view");
+        pv.classList.add("active");
+
+        const badge = document.getElementById("prac-topic-badge");
+        badge.textContent = `${topic.symbol} ${topic.title}`;
+        badge.className = `topic-badge ${topic.grad}`;
+
+        loadNextQuestion();
+      }
+
+      function handleAnswer(chosenVal, btnEl) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.currentQ;
+        const isCorrect = chosenVal === q.ansStr;
+        const allBtns = document.querySelectorAll("#options-grid .opt-btn");
+        allBtns.forEach(b => (b.disabled = true));
+
+        const fb = document.getElementById("feedback-msg");
+        const topicId = state.currentTopic;
+        let lvl = state.topicLevels[topicId];
+
+        if (isCorrect) {
+          btnEl.classList.add("correct");
+          playTone("win");
+          launchConfetti();
+
+          state.score += lvl * 10;
+          state.totalCorrect += 1;
+          state.streak += 1;
+          state.wrongInRow = 0;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+          let msg = `शाब्बास! अगदी बरोबर उत्तर! (+${fmtNum(lvl * 10)} गुण)`;
+          if (state.streak % 3 === 0 && lvl < 8) {
+            lvl += 1;
+            state.topicLevels[topicId] = lvl;
+            msg = `अभिनंदन! सलग ३ बरोबर उत्तरे! तुम्ही आता स्तर ${fmtNum(lvl)} वर पोहोचलात!`;
+          }
+
+          fb.textContent = msg;
+          fb.className = "feedback-msg show ok";
+          speakMarathi(msg);
+        } else {
+          btnEl.classList.add("wrong");
+          allBtns.forEach(b => {
+            if (b.dataset.val === q.ansStr) b.classList.add("correct");
+          });
+          playTone("wrong");
+
+          state.streak = 0;
+          state.wrongInRow += 1;
+
+          let msg = `काळजी करू नका! बरोबर उत्तर ${fmtNum(q.ansStr)} आहे.`;
+          if (state.wrongInRow >= 2 && lvl > 1) {
+            lvl -= 1;
+            state.topicLevels[topicId] = lvl;
+            state.wrongInRow = 0;
+            msg = `बरोबर उत्तर ${fmtNum(q.ansStr)} आहे. सरावासाठी स्तर ${fmtNum(lvl)} ची सोपी उदाहरणे घेऊया.`;
+          }
+
+          fb.textContent = msg;
+          fb.className = "feedback-msg show err";
+          speakMarathi(msg);
+        }
+
+        document.getElementById("prac-streak").textContent = fmtNum(state.streak);
+        document.getElementById("prac-level").textContent = fmtNum(lvl);
+        document.getElementById("prac-grade-label").textContent = GRADE_LABELS[lvl];
+        document.getElementById("prac-progress-fill").style.width = `${(lvl / 8) * 100}%`;
+        document.getElementById("btn-next").classList.add("show");
+        updateHeaderUI();
+      }
+
+      // 8. EVENT LISTENERS
+      document.getElementById("btn-back").addEventListener("click", () => {
+        playTone("click");
+        clearConfetti();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        state.currentTopic = null;
+        document.getElementById("practice-view").classList.remove("active");
+        document.getElementById("home-view").style.display = "flex";
+        renderHome();
+      });
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        playTone("click");
+        clearConfetti();
+        loadNextQuestion();
+      });
+
+      document.getElementById("btn-script").addEventListener("click", () => {
+        playTone("click");
+        state.useDevanagari = !state.useDevanagari;
+        if (state.currentTopic) {
+          document.getElementById("prac-level").textContent = fmtNum(state.topicLevels[state.currentTopic]);
+          document.getElementById("prac-qnum").textContent = fmtNum(state.qCount);
+          document.getElementById("prac-streak").textContent = fmtNum(state.streak);
+          document.getElementById("q-text").textContent = fmtNum(state.currentQ.text);
+          document.querySelectorAll("#options-grid .opt-btn").forEach(btn => {
+            btn.querySelector("span:last-child").textContent = fmtNum(btn.dataset.val);
+          });
+          updateHeaderUI();
+        } else {
+          renderHome();
+        }
+      });
+
+      document.getElementById("btn-sound").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        if (state.soundOn) playTone("click");
+        updateHeaderUI();
+      });
+
+      document.getElementById("btn-speak-q").addEventListener("click", () => {
+        if (!state.currentQ) return;
+        const letters = ["अ", "ब", "क", "ड"];
+        const optsSpeech = state.currentQ.options
+          .map((o, i) => `पर्याय ${letters[i]}, ${o}`)
+          .join(". ");
+        speakMarathi(`${state.currentQ.text}. ${optsSpeech}`, true);
+      });
+
+      document.getElementById("btn-hint").addEventListener("click", () => {
+        if (!state.currentQ) return;
+        playTone("click");
+        document.getElementById("hint-body").textContent = fmtNum(state.currentQ.hint);
+        document.getElementById("modal-hint").classList.add("open");
+        speakMarathi(state.currentQ.hint);
+      });
+
+      // Badges Modal
+      document.getElementById("btn-badges").addEventListener("click", () => {
+        playTone("click");
+        const maxLevel = Math.max(...Object.values(state.topicLevels));
+        const grid = document.getElementById("badges-grid");
+        grid.innerHTML = "";
+        BADGES.forEach(b => {
+          const unlocked = b.check({ ...state, maxLevel });
+          const div = document.createElement("div");
+          div.className = `badge-item ${unlocked ? "unlocked" : ""}`;
+          div.innerHTML = `
+            <div class="badge-icon">${b.icon}</div>
+            <div class="badge-name">${b.name}</div>
+            <div class="badge-req">${unlocked ? "मिळवले!" : b.req}</div>
+          `;
+          grid.appendChild(div);
+        });
+        document.getElementById("modal-badges").classList.add("open");
+      });
+
+      // Specially-Abled Modal & Toggles
+      document.getElementById("btn-a11y").addEventListener("click", () => {
+        playTone("click");
+        document.getElementById("modal-a11y").classList.add("open");
+      });
+
+      function bindA11yToggle(btnId, key, bodyClass, onEnableMsg) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener("click", () => {
+          state.a11y[key] = !state.a11y[key];
+          const isOn = state.a11y[key];
+          btn.textContent = isOn ? "चालू" : "बंद";
+          btn.classList.toggle("on", isOn);
+          if (bodyClass) document.body.classList.toggle(bodyClass, isOn);
+          if (key === "rm" && isOn) clearConfetti();
+          if (key === "tts" && isOn) speakMarathi(onEnableMsg, true);
+          updateHeaderUI();
+        });
+      }
+
+      bindA11yToggle("tog-tts", "tts", null, "बोलणारे गणित सुरू झाले आहे. आता सर्व संख्या शुद्ध मराठीत वाचल्या जातील.");
+      bindA11yToggle("tog-hc", "hc", "high-contrast");
+      bindA11yToggle("tog-lt", "lt", "large-text");
+      bindA11yToggle("tog-rm", "rm", "reduce-motion");
+
+      document.querySelectorAll("[data-close]").forEach(el => {
+        el.addEventListener("click", () => {
+          document.getElementById(el.dataset.close).classList.remove("open");
+        });
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach(bg => {
+        bg.addEventListener("click", e => {
+          if (e.target === bg) bg.classList.remove("open");
+        });
+      });
+
+      // Keyboard Shortcuts for Assistive Switches / Accessibility
+      window.addEventListener("keydown", e => {
+        const openModal = document.querySelector(".modal-backdrop.open");
+        if (e.key === "Escape" && openModal) {
+          openModal.classList.remove("open");
+          return;
+        }
+        if (openModal || !state.currentTopic) return;
+
+        const key = e.key.toLowerCase();
+        const optBtns = document.querySelectorAll("#options-grid .opt-btn");
+        if (["a", "1"].includes(key) && optBtns[0]) optBtns[0].click();
+        else if (["b", "2"].includes(key) && optBtns[1]) optBtns[1].click();
+        else if (["c", "3"].includes(key) && optBtns[2]) optBtns[2].click();
+        else if (["d", "4"].includes(key) && optBtns[3]) optBtns[3].click();
+        else if (key === " " || key === "r") {
+          e.preventDefault();
+          document.getElementById("btn-speak-q").click();
+        } else if (key === "h") {
+          document.getElementById("btn-hint").click();
+        } else if (key === "enter" && state.answered) {
+          document.getElementById("btn-next").click();
+        }
+      });
+
+      // Initialize App
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
